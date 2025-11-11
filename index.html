@@ -701,48 +701,90 @@
                 }
             }
 
-            // 使用DeepSeek API分析关键词
+            // 使用本地数据API分析关键词
             async function getKeywordAnalysis(keyword, sortBy, timeRange) {
-                const DEEPSEEK_API_KEY = 'sk-71cc3aad8fad44c8970dd549933d3573';
-                
                 try {
-                    const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    console.log('🔍 调用本地数据API...');
+                    
+                    const response = await fetch('http://localhost:8001/api/analyze', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                            'Content-Type': 'application/json'
                         },
                         body: JSON.stringify({
-                            model: "deepseek-chat",
-                            messages: [
-                                {
-                                    role: "user",
-                                    content: `分析小红书关键词"${keyword}"的数据趋势，请以JSON格式返回：
-                                    {
-                                        "热度指数": 85,
-                                        "内容数量": 1250,
-                                        "平均点赞": 8500,
-                                        "互动率": "12.3%",
-                                        "最佳发布时间": "晚上8-10点",
-                                        "用户群体": "18-35岁女性",
-                                        "热门标签": ["减肥", "健康", "瘦身"],
-                                        "内容特征": "实用干货分享为主",
-                                        "商业价值": "高"
-                                    }
-                                    只返回JSON，不要其他文字。`
-                                }
-                            ],
-                            temperature: 0.7
+                            keyword: keyword,
+                            sort_by: sortBy,
+                            time_range: timeRange,
+                            content_type: 'all'
                         })
                     });
 
+                    if (!response.ok) {
+                        throw new Error(`API请求失败: ${response.status}`);
+                    }
+
                     const result = await response.json();
-                    return JSON.parse(result.choices[0].message.content);
+                    
+                    if (result.success) {
+                        console.log('✅ 本地API分析成功');
+                        return result.data;
+                    } else {
+                        throw new Error(result.message);
+                    }
+                    
                 } catch (error) {
-                    console.error('DeepSeek API调用失败:', error);
-                    // 返回智能默认数据
-                    return generateIntelligentDefault(keyword);
+                    console.error('本地API调用失败:', error);
+                    
+                    // 降级到DeepSeek API
+                    try {
+                        console.log('🔄 降级到DeepSeek API...');
+                        return await getDeepSeekAnalysis(keyword, sortBy, timeRange);
+                    } catch (deepseekError) {
+                        console.error('DeepSeek API也失败:', deepseekError);
+                        // 最终降级到智能默认数据
+                        return generateIntelligentDefault(keyword);
+                    }
                 }
+            }
+
+            // DeepSeek API分析（作为备选）
+            async function getDeepSeekAnalysis(keyword, sortBy, timeRange) {
+                const DEEPSEEK_API_KEY = 'sk-71cc3aad8fad44c8970dd549933d3573';
+                
+                const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {
+                                role: "user",
+                                content: `分析小红书关键词"${keyword}"的数据趋势，请以JSON格式返回：
+                                {
+                                    "热度指数": 85,
+                                    "内容数量": 1250,
+                                    "平均点赞": 8500,
+                                    "互动率": "12.3%",
+                                    "最佳发布时间": "晚上8-10点",
+                                    "用户群体": "18-35岁女性",
+                                    "热门标签": ["减肥", "健康", "瘦身"],
+                                    "内容特征": "实用干货分享为主",
+                                    "商业价值": "高",
+                                    "数据来源": "DeepSeek AI分析",
+                                    "分析时间": "${new Date().toLocaleString('zh-CN')}"
+                                }
+                                只返回JSON，不要其他文字。`
+                            }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                const result = await response.json();
+                return JSON.parse(result.choices[0].message.content);
             }
 
             // 生成智能默认数据
