@@ -565,6 +565,9 @@
                 <button id="downloadBtn" class="download-btn">
                     📥 下载报告图片
                 </button>
+                <button id="publishBtn" class="download-btn" style="margin-left: 20px; background: linear-gradient(135deg, #FF2442, #FF6B7A);">
+                    📱 发布到小红书
+                </button>
             </div>
         </div>
     </section>
@@ -651,13 +654,17 @@
             const canvas = document.getElementById('reportCanvas');
             const ctx = canvas.getContext('2d');
             const downloadBtn = document.getElementById('downloadBtn');
+            const publishBtn = document.getElementById('publishBtn');
+            
+            let currentKeyword = '';
+            let currentAnalysisData = {};
 
             // 表单提交处理
             form.addEventListener('submit', async function(e) {
                 e.preventDefault();
                 
                 const formData = new FormData(form);
-                const keyword = formData.get('keyword');
+                currentKeyword = formData.get('keyword');
                 const sortBy = formData.get('sortBy');
                 const timeRange = formData.get('timeRange');
                 const contentType = formData.get('contentType');
@@ -689,10 +696,10 @@
             async function generateReport(keyword, sortBy, timeRange, contentType, reportStyle) {
                 try {
                     // 1. 先用DeepSeek API分析关键词趋势
-                    const analysisData = await getKeywordAnalysis(keyword, sortBy, timeRange);
+                    currentAnalysisData = await getKeywordAnalysis(keyword, sortBy, timeRange);
                     
                     // 2. 绘制报告
-                    drawReportWithRealInsights(keyword, sortBy, timeRange, contentType, reportStyle, analysisData);
+                    drawReportWithRealInsights(keyword, sortBy, timeRange, contentType, reportStyle, currentAnalysisData);
                     
                 } catch (error) {
                     console.error('生成报告失败:', error);
@@ -1178,11 +1185,74 @@
             // 下载功能
             downloadBtn.addEventListener('click', function() {
                 const link = document.createElement('a');
-                link.download = `小红书分析报告_${new Date().toLocaleDateString('zh-CN')}.png`;
+                link.download = `小红书分析报告_${currentKeyword}_${new Date().toLocaleDateString('zh-CN')}.png`;
                 link.href = canvas.toDataURL('image/png', 1.0);
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
+            });
+
+            // 发布到小红书功能
+            publishBtn.addEventListener('click', async function() {
+                if (!currentKeyword || !currentAnalysisData) {
+                    alert('请先生成分析报告');
+                    return;
+                }
+
+                try {
+                    publishBtn.disabled = true;
+                    publishBtn.textContent = '📱 发布中...';
+
+                    // 获取Canvas图片数据
+                    const imageData = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+
+                    // 调用发布API
+                    const response = await fetch('http://localhost:8002/api/publish', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            title: currentKeyword,
+                            content: `${currentKeyword}数据分析报告`,
+                            image_data: imageData,
+                            analysis_data: currentAnalysisData,
+                            auto_generate_image: true,
+                            publish_platform: 'xiaohongshu'
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert(`🎉 发布成功！\n\n文章ID: ${result.post_id}\n${result.message}`);
+                        
+                        // 显示预览图片（如果有）
+                        if (result.preview_image) {
+                            const previewWindow = window.open('', '_blank');
+                            previewWindow.document.write(`
+                                <html>
+                                    <head><title>发布预览 - ${currentKeyword}</title></head>
+                                    <body style="margin:0;padding:20px;text-align:center;font-family:Arial;">
+                                        <h2>✅ 已成功发布到小红书</h2>
+                                        <p>关键词: ${currentKeyword}</p>
+                                        <p>文章ID: ${result.post_id}</p>
+                                        <img src="${result.preview_image}" style="max-width:100%;height:auto;box-shadow:0 4px 20px rgba(0,0,0,0.1);border-radius:16px;">
+                                    </body>
+                                </html>
+                            `);
+                        }
+                    } else {
+                        throw new Error(result.message || '发布失败');
+                    }
+
+                } catch (error) {
+                    console.error('发布失败:', error);
+                    alert(`❌ 发布失败: ${error.message}\n\n请检查网络连接和发布服务是否正常运行`);
+                } finally {
+                    publishBtn.disabled = false;
+                    publishBtn.textContent = '📱 发布到小红书';
+                }
             });
         });
     </script>

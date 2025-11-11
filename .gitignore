@@ -23,4 +23,4 @@ yarn-error.log*
 
 # Cache
 .cache/
-dist/
+dist/jired-poster/
