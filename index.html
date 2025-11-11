@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedInsight - 小红书数据洞察平台</title>
+    <style>
+        /* 苹果官网风格的CSS设计系统 */
+        :root {
+            --primary-red: #FF2442;
+            --red-gradient: linear-gradient(135deg, #FF2442 0%, #FF6B7A 100%);
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --surface-primary: #ffffff;
+            --surface-secondary: #f5f5f7;
+            --surface-tertiary: #fafafa;
+            --border-light: #e5e5e7;
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 8px 40px rgba(0, 0, 0, 0.12);
+            --shadow-heavy: 0 16px 68px rgba(0, 0, 0, 0.16);
+            --radius-small: 8px;
+            --radius-medium: 12px;
+            --radius-large: 16px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif;
+            background: var(--surface-tertiary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 导航栏 - 苹果风格 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            z-index: 1000;
+            padding: 0 max(20px, env(safe-area-inset-left));
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: var(--red-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: var(--radius-large);
+            border: none;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--red-gradient);
+            color: white;
+            box-shadow: var(--shadow-light);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-secondary {
+            background: var(--surface-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-secondary);
+        }
+
+        /* Hero Section - 苹果风格 */
+        .hero {
+            padding: 120px 20px 80px;
+            text-align: center;
+            background: linear-gradient(180deg, var(--surface-tertiary) 0%, var(--surface-primary) 100%);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: var(--red-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            line-height: 1.7;
+        }
+
+        /* 分析表单 - 苹果风格 */
+        .analysis-form {
+            max-width: 600px;
+            margin: 0 auto 80px;
+            padding: 40px;
+            background: var(--surface-primary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--border-light);
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-medium);
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--surface-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.1);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2386868b' viewBox='0 0 16 16'%3E%3Cpath d='M8 10.5L4 6.5h8z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 12px;
+            padding-right: 48px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: var(--red-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-light);
+            border-top: 3px solid var(--primary-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 结果展示区域 */
+        .results {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--surface-primary);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .canvas-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        #reportCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-light);
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .download-btn {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: var(--red-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        /* 特性展示 - 苹果风格 */
+        .features {
+            padding: 100px 20px;
+            background: var(--surface-primary);
+        }
+
+        .features-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            color: var(--text-primary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 40px 30px;
+            background: var(--surface-tertiary);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--red-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 2rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: var(--text-primary);
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .footer-description {
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                padding: 100px 20px 60px;
+            }
+            
+            .analysis-form {
+                margin: 0 20px 60px;
+                padding: 30px 20px;
+            }
+            
+            .nav-buttons {
+                gap: 8px;
+            }
+            
+            .btn {
+                padding: 6px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-content {
+                padding: 0 16px;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* 深色模式支持 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-primary: #f5f5f7;
+                --text-secondary: #a1a1a6;
+                --surface-primary: #1c1c1e;
+                --surface-secondary: #2c2c2e;
+                --surface-tertiary: #000000;
+                --border-light: #38383a;
+            }
+            
+            .navbar {
+                background: rgba(28, 28, 30, 0.95);
+                border-bottom: 1px solid var(--border-light);
+            }
+            
+            .form-input {
+                background: var(--surface-secondary);
+                border-color: var(--border-light);
+                color: var(--text-primary);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">RedInsight</div>
+            <div class="nav-buttons">
+                <a href="#features" class="btn btn-secondary">功能</a>
+                <a href="#" class="btn btn-primary">登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">小红书数据洞察</h1>
+            <p class="hero-subtitle">一键生成专业分析报告</p>
+            <p class="hero-description">
+                输入关键词，AI智能分析小红书热门内容，生成可视化数据报告。<br>
+                专为内容创作者和品牌营销人员打造。
+            </p>
+        </div>
+    </section>
+
+    <!-- 分析表单 -->
+    <section class="analysis-form">
+        <form id="analysisForm">
+            <div class="form-group">
+                <label for="keyword" class="form-label">🔍 分析关键词</label>
+                <input type="text" id="keyword" name="keyword" class="form-input" 
+                       placeholder="例如: 如何快速减肥" required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="sortBy" class="form-label">📊 排序方式</label>
+                    <select id="sortBy" name="sortBy" class="form-input form-select">
+                        <option value="likes">最多点赞</option>
+                        <option value="collections">最多收藏</option>
+                        <option value="comments">最多评论</option>
+                        <option value="time">最新发布</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="timeRange" class="form-label">⏰ 时间范围</label>
+                    <select id="timeRange" name="timeRange" class="form-input form-select">
+                        <option value="1day">最近1天</option>
+                        <option value="1week">最近1周</option>
+                        <option value="1month">最近1月</option>
+                        <option value="6months">最近半年</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="contentType" class="form-label">📱 内容类型</label>
+                    <select id="contentType" name="contentType" class="form-input form-select">
+                        <option value="all">全部内容</option>
+                        <option value="image">图文笔记</option>
+                        <option value="video">视频笔记</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportStyle" class="form-label">🎨 报告风格</label>
+                    <select id="reportStyle" name="reportStyle" class="form-input form-select">
+                        <option value="xiaohongshu">小红书风格</option>
+                        <option value="business">商务风格</option>
+                        <option value="minimal">极简风格</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="generate-btn">
+                🚀 生成分析报告
+            </button>
+        </form>
+    </section>
+
+    <!-- 加载状态 -->
+    <section class="loading" id="loadingSection">
+        <div class="spinner"></div>
+        <p>AI正在分析数据，请稍候...</p>
+    </section>
+
+    <!-- 结果展示 -->
+    <section class="results" id="resultsSection">
+        <div class="result-card">
+            <h2 class="result-title">📊 分析报告</h2>
+            <div class="canvas-container">
+                <canvas id="reportCanvas" width="1080" height="1350"></canvas>
+            </div>
+            <div class="download-section">
+                <button id="downloadBtn" class="download-btn">
+                    📥 下载报告图片
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特性展示 -->
+    <section class="features" id="features">
+        <div class="features-content">
+            <h2 class="features-title">为什么选择 RedInsight</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3 class="feature-title">AI智能分析</h3>
+                    <p class="feature-description">
+                        基于深度学习算法，智能分析小红书热门内容，
+                        精准识别用户痛点和市场机会。
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3 class="feature-title">小红书优化</h3>
+                    <p class="feature-description">
+                        专门适配小红书图片规格，支持竖版海报、
+                        方形图片等多种尺寸，完美适配平台需求。
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">一键生成</h3>
+                    <p class="feature-description">
+                        输入关键词即可快速生成专业分析报告，
+                        大幅提升内容创作和市场分析效率。
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">数据可视化</h3>
+                    <p class="feature-description">
+                        丰富的图表和可视化元素，让数据更直观，
+                        让洞察更清晰，让决策更精准。
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3 class="feature-title">设计美学</h3>
+                    <p class="feature-description">
+                        遵循苹果设计哲学，极简而不失功能，
+                        每一张报告都是艺术品级的视觉呈现。
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3 class="feature-title">实时更新</h3>
+                    <p class="feature-description">
+                        基于最新数据实时分析，紧跟平台趋势，
+                        让您的内容策略始终领先一步。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h3 class="footer-title">RedInsight</h3>
+            <p class="footer-description">
+                专业的小红书数据分析平台，让每个创作者都能洞察先机
+            </p>
+            <p>&copy; 2025 RedInsight. 用心设计，用数据说话。</p>
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript 交互逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('analysisForm');
+            const loadingSection = document.getElementById('loadingSection');
+            const resultsSection = document.getElementById('resultsSection');
+            const canvas = document.getElementById('reportCanvas');
+            const ctx = canvas.getContext('2d');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            // 表单提交处理
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const keyword = formData.get('keyword');
+                const sortBy = formData.get('sortBy');
+                const timeRange = formData.get('timeRange');
+                const contentType = formData.get('contentType');
+                const reportStyle = formData.get('reportStyle');
+
+                // 显示加载状态
+                loadingSection.classList.add('active');
+                resultsSection.classList.remove('active');
+
+                try {
+                    // 模拟API调用和报告生成
+                    await generateReport(keyword, sortBy, timeRange, contentType, reportStyle);
+                    
+                    // 显示结果
+                    loadingSection.classList.remove('active');
+                    resultsSection.classList.add('active');
+                    
+                    // 滚动到结果区域
+                    resultsSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    console.error('生成报告失败:', error);
+                    alert('生成报告失败，请重试');
+                    loadingSection.classList.remove('active');
+                }
+            });
+
+            // 生成报告函数
+            async function generateReport(keyword, sortBy, timeRange, contentType, reportStyle) {
+                // 模拟网络延迟
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                // 绘制报告
+                drawReport(keyword, sortBy, timeRange, contentType, reportStyle);
+            }
+
+            // 绘制报告到Canvas
+            function drawReport(keyword, sortBy, timeRange, contentType, reportStyle) {
+                // 设置Canvas尺寸 (小红书竖版比例 4:5)
+                canvas.width = 1080;
+                canvas.height = 1350;
+                
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 背景渐变
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                if (reportStyle === 'xiaohongshu') {
+                    gradient.addColorStop(0, '#FF2442');
+                    gradient.addColorStop(1, '#FF6B7A');
+                } else if (reportStyle === 'business') {
+                    gradient.addColorStop(0, '#667eea');
+                    gradient.addColorStop(1, '#764ba2');
+                } else {
+                    gradient.addColorStop(0, '#f8f9fa');
+                    gradient.addColorStop(1, '#e9ecef');
+                }
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 半透明白色背景
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.fillRect(60, 100, canvas.width - 120, canvas.height - 200);
+                
+                // 圆角效果 (简化版)
+                ctx.fillStyle = 'white';
+                ctx.fillRect(80, 120, canvas.width - 160, canvas.height - 240);
+                
+                // 标题
+                ctx.fillStyle = reportStyle === 'xiaohongshu' ? '#FF2442' : '#1d1d1f';
+                ctx.font = 'bold 72px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('小红书数据洞察', canvas.width / 2, 250);
+                
+                // 关键词
+                ctx.font = 'bold 56px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.fillText(`"${keyword}"`, canvas.width / 2, 340);
+                
+                // 分析维度
+                ctx.font = '32px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.fillStyle = '#666';
+                ctx.fillText(`${getSortText(sortBy)} · ${getTimeText(timeRange)} · ${getContentText(contentType)}`, canvas.width / 2, 400);
+                
+                // 数据卡片 (模拟数据)
+                drawDataCards();
+                
+                // 图表区域
+                drawChart();
+                
+                // 底部信息
+                ctx.font = '28px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.fillStyle = '#999';
+                ctx.fillText('RedInsight 数据分析平台', canvas.width / 2, canvas.height - 120);
+                ctx.fillText(new Date().toLocaleDateString('zh-CN'), canvas.width / 2, canvas.height - 80);
+            }
+
+            // 绘制数据卡片
+            function drawDataCards() {
+                const cardWidth = 300;
+                const cardHeight = 120;
+                const startY = 480;
+                const gap = 60;
+                
+                // 模拟数据
+                const data = [
+                    { label: '热门内容', value: '126条', icon: '🔥' },
+                    { label: '平均点赞', value: '8.5K', icon: '❤️' },
+                    { label: '互动率', value: '12.3%', icon: '💬' },
+                    { label: '发布时段', value: '晚8点', icon: '⏰' }
+                ];
+                
+                data.forEach((item, index) => {
+                    const x = 150 + (index % 2) * (cardWidth + gap);
+                    const y = startY + Math.floor(index / 2) * (cardHeight + gap);
+                    
+                    // 卡片背景
+                    ctx.fillStyle = '#f8f9fa';
+                    ctx.fillRect(x, y, cardWidth, cardHeight);
+                    
+                    // 图标
+                    ctx.font = '32px Arial';
+                    ctx.fillText(item.icon, x + 20, y + 45);
+                    
+                    // 数值
+                    ctx.font = 'bold 36px -apple-system, BlinkMacSystemFont, sans-serif';
+                    ctx.fillStyle = '#FF2442';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(item.value, x + 70, y + 50);
+                    
+                    // 标签
+                    ctx.font = '24px -apple-system, BlinkMacSystemFont, sans-serif';
+                    ctx.fillStyle = '#666';
+                    ctx.fillText(item.label, x + 70, y + 80);
+                });
+                
+                // 重置对齐方式
+                ctx.textAlign = 'center';
+            }
+
+            // 绘制图表
+            function drawChart() {
+                const chartY = 800;
+                const chartHeight = 300;
+                const chartWidth = 800;
+                const chartX = (canvas.width - chartWidth) / 2;
+                
+                // 图表背景
+                ctx.fillStyle = '#f8f9fa';
+                ctx.fillRect(chartX, chartY, chartWidth, chartHeight);
+                
+                // 标题
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.fillText('内容表现趋势', canvas.width / 2, chartY - 20);
+                
+                // 简单的柱状图
+                const bars = [
+                    { label: '周一', value: 0.6 },
+                    { label: '周二', value: 0.8 },
+                    { label: '周三', value: 0.4 },
+                    { label: '周四', value: 0.9 },
+                    { label: '周五', value: 1.0 },
+                    { label: '周六', value: 0.7 },
+                    { label: '周日', value: 0.5 }
+                ];
+                
+                const barWidth = 80;
+                const barGap = 20;
+                const maxBarHeight = 200;
+                
+                bars.forEach((bar, index) => {
+                    const x = chartX + 60 + index * (barWidth + barGap);
+                    const barHeight = bar.value * maxBarHeight;
+                    const y = chartY + chartHeight - 50 - barHeight;
+                    
+                    // 柱状图
+                    const barGradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                    barGradient.addColorStop(0, '#FF2442');
+                    barGradient.addColorStop(1, '#FF6B7A');
+                    ctx.fillStyle = barGradient;
+                    ctx.fillRect(x, y, barWidth, barHeight);
+                    
+                    // 标签
+                    ctx.fillStyle = '#666';
+                    ctx.font = '20px -apple-system, BlinkMacSystemFont, sans-serif';
+                    ctx.fillText(bar.label, x + barWidth/2, chartY + chartHeight - 20);
+                });
+            }
+
+            // 辅助函数
+            function getSortText(sort) {
+                const sortMap = {
+                    'likes': '按点赞排序',
+                    'collections': '按收藏排序',
+                    'comments': '按评论排序',
+                    'time': '按时间排序'
+                };
+                return sortMap[sort] || '按点赞排序';
+            }
+
+            function getTimeText(time) {
+                const timeMap = {
+                    '1day': '最近1天',
+                    '1week': '最近1周',
+                    '1month': '最近1月',
+                    '6months': '最近半年'
+                };
+                return timeMap[time] || '最近1周';
+            }
+
+            function getContentText(content) {
+                const contentMap = {
+                    'all': '全部内容',
+                    'image': '图文笔记',
+                    'video': '视频笔记'
+                };
+                return contentMap[content] || '全部内容';
+            }
+
+            // 下载功能
+            downloadBtn.addEventListener('click', function() {
+                const link = document.createElement('a');
+                link.download = `小红书分析报告_${new Date().toLocaleDateString('zh-CN')}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "redinsight",
+  "version": "1.0.0",
+  "description": "小红书数据洞察平台 - AI驱动的内容分析工具",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "build": "echo 'Build completed'",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "xiaohongshu",
+    "data-analysis",
+    "content-creation",
+    "ai",
+    "social-media",
+    "analytics"
+  ],
+  "author": "LGXfufile",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LGXfufile/redinsight.git"
+  },
+  "homepage": "https://redinsight.vercel.app"
+}
